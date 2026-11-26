@@ -19,7 +19,7 @@ const CLOSED_PATTERNS = [
   /stellenanzeige ist nicht mehr verfügbar|offre (n'est plus|expirée)|oferta (ya no|expirada)/i,
 ];
 
-type Row = { id: string; source_id: string; apply_url: string | null; source_url: string | null; closing_at: string | null; posted_at: string | null; first_seen_at: string; status: string; verify_fail_count: number; last_verified_at: string | null };
+type Row = { id: string; source_id: string; apply_url: string | null; source_url: string | null; closing_at: string | null; posted_at: string | null; first_seen_at: string; status: string; verify_fail_count: number; last_verified_at: string | null; last_seen_at: string };
 
 interface Outcome {
   status?: "active" | "unverified" | "expired";
@@ -48,6 +48,10 @@ async function checkOne(j: Row, maxAgeDays: number): Promise<Outcome> {
   }
   if (!res.ok) {
     await res.body?.cancel().catch(() => {});
+    // Some boards block page checks (403/429). If the source's own feed listed the job in the
+    // last 48 hours, that listing is our verification.
+    if ([401, 403, 429].includes(res.status) && now - new Date(j.last_seen_at).getTime() < 48 * 3600e3)
+      return { status: "active", reason: `Still listed by ${j.source_id} (site blocks direct checks)`, verified: true };
     return { reason: `Site blocked automated check (HTTP ${res.status})` };
   }
   // Redirected to a generic page (home / search) usually means the ad was taken down
@@ -85,7 +89,7 @@ export async function verify(opts: { limit?: number } = {}) {
     const page = check(
       await db()
         .from("jobs")
-        .select("id,source_id,apply_url,source_url,closing_at,posted_at,first_seen_at,status,verify_fail_count,last_verified_at")
+        .select("id,source_id,apply_url,source_url,closing_at,posted_at,first_seen_at,status,verify_fail_count,last_verified_at,last_seen_at")
         .in("status", ["active", "unverified"])
         .is("duplicate_of", null)
         .or(`last_verified_at.is.null,last_verified_at.lt.${recentFeed}`)
