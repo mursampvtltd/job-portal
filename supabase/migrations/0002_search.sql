@@ -114,3 +114,10 @@ create table if not exists schema_migrations (
   applied_at timestamptz not null default now()
 );
 alter table schema_migrations enable row level security;
+
+-- Explicit API grants (don't rely on the project's "grant access to new tables" setting).
+-- RLS policies above still restrict every row to the portal owner.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+revoke all on all tables in schema public from anon;
