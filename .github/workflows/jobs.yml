@@ -85,6 +85,13 @@ jobs:
           [ -n "$SOURCES" ] && ARGS+=(--source "$SOURCES")
           npx tsx worker/cli.ts "${ARGS[@]}" || { echo "::warning::First attempt failed — retrying in 60s"; sleep 60; npx tsx worker/cli.ts "${ARGS[@]}"; }
 
+      # New jobs start as "Unverified": check the newest ones right away so the
+      # "Active" filter fills up within minutes instead of waiting for the daily run.
+      - name: Verify newly discovered jobs
+        if: steps.plan.outputs.task == 'discover'
+        continue-on-error: true
+        run: npx tsx worker/cli.ts verify --limit "${{ vars.VERIFY_AFTER_DISCOVER || '600' }}"
+
       - name: Upload encrypted backup
         if: steps.plan.outputs.task == 'backup'
         uses: actions/upload-artifact@v4
