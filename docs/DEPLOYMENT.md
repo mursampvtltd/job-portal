@@ -217,6 +217,7 @@ Add as many sources as you like; each one runs on the next schedule (or press �
 
 | Symptom | Fix |
 |---|---|
+| PowerShell: “npm.ps1 cannot be loaded because running scripts is disabled” | Use `npm.cmd` instead of `npm` (e.g. `npm.cmd run setup`), or run the command in Command Prompt. |
 | Portal says “Portal not configured” | Add the `NEXT_PUBLIC_SUPABASE_*` **variables** (not secrets) and re-run *Deploy portal*. |
 | Blank page / 404 on GitHub Pages | Pages source must be **GitHub Actions**; open the URL with the trailing repo name (`/job-portal/`). |
 | “Access denied — not the portal owner” | Run `npm run setup` again with the same email; it re-links the owner. |
