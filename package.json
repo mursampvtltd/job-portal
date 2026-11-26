@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "setup": "tsx scripts/setup.ts",
+    "owner": "tsx scripts/create-owner.ts",
     "db:migrate": "tsx worker/cli.ts migrate",
     "worker": "tsx worker/cli.ts",
     "discover": "tsx worker/cli.ts discover",
