@@ -19,16 +19,9 @@ if (existsSync(".env.local")) {
 }
 
 function ask(q: string, def = "", secret = false): Promise<string> {
-  return new Promise((resolve) => {
-    const shown = def ? (secret ? " [keep existing]" : ` [${def}]`) : "";
-    if (secret) {
-      // mute echo for secrets
-      const out = (rl as any).output;
-      const write = out.write.bind(out);
-      out.write = (s: string) => (s.includes(q) ? write(s) : write(""));
-      rl.question(`${q}${shown}: `, (a) => { out.write = write; write("\n"); resolve(a.trim() || def); });
-    } else rl.question(`${q}${shown}: `, (a) => resolve(a.trim() || def));
-  });
+  // Values already in .env.local are reused when you just press Enter (secrets are shown masked).
+  const shown = def ? (secret ? ` [${def.slice(0, 6)}… press Enter to keep]` : ` [${def}]`) : "";
+  return new Promise((resolve) => rl.question(`${q}${shown}: `, (a) => resolve(a.trim() || def)));
 }
 
 const yes = async (q: string, def = true) => /^y/i.test((await ask(`${q} (y/n)`, def ? "y" : "n")) || (def ? "y" : "n"));
