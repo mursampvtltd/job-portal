@@ -1,0 +1,15 @@
+# Optional local stack: the static portal on http://localhost:8080 and an on-demand worker.
+#   docker compose up portal
+#   docker compose run --rm worker discover
+services:
+  portal:
+    image: node:22-alpine
+    working_dir: /app
+    volumes: [".:/app"]
+    env_file: [.env.local]
+    command: sh -c "npm ci --no-audit --no-fund && npm run build && npx --yes serve@14.2.4 -l 8080 out"
+    ports: ["8080:8080"]
+  worker:
+    build: .
+    env_file: [.env.local]
+    profiles: [worker]

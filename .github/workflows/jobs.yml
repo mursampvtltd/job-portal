@@ -1,0 +1,95 @@
+# Job discovery, verification, maintenance and backups — runs on GitHub's servers,
+# so your laptop can be off. Edit the cron lines to change the schedule (times are UTC).
+name: Job automation
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"   # discover new jobs every 6 hours
+    - cron: "45 2 * * *"     # verify vacancies daily
+    - cron: "30 4 * * *"     # maintenance (FX rates, purge, dedupe) daily
+    - cron: "0 5 * * 0"      # encrypted backup weekly (Sunday)
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Task to run"
+        type: choice
+        options: [discover, verify, maintain, backup, all, dedupe]
+        default: discover
+      query:
+        description: "Optional live search keywords (keyword sources only)"
+        required: false
+      country:
+        description: "Optional 2-letter country code for the live search"
+        required: false
+      sources:
+        description: "Optional comma-separated source IDs (default: all enabled)"
+        required: false
+
+concurrency:
+  group: job-automation-${{ github.event.inputs.task || github.event.schedule }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+      ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+      JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+      USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+      USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      THEMUSE_API_KEY: ${{ secrets.THEMUSE_API_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      MAX_JOB_AGE_DAYS: ${{ vars.MAX_JOB_AGE_DAYS || '45' }}
+      VERIFY_BATCH: ${{ vars.VERIFY_BATCH || '400' }}
+      PURGE_EXPIRED_DAYS: ${{ vars.PURGE_EXPIRED_DAYS || '120' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+
+      - name: Decide task
+        id: plan
+        run: |
+          TASK="${{ github.event.inputs.task }}"
+          case "${{ github.event.schedule }}" in
+            "15 */6 * * *") TASK=discover ;;
+            "45 2 * * *")   TASK=verify ;;
+            "30 4 * * *")   TASK=maintain ;;
+            "0 5 * * 0")    TASK=backup ;;
+          esac
+          echo "task=${TASK:-discover}" >> "$GITHUB_OUTPUT"
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Set the SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY repository secrets (see docs/DEPLOYMENT.md)"; exit 1
+          fi
+
+      - name: Run ${{ steps.plan.outputs.task }} (with one retry)
+        env:
+          QUERY: ${{ github.event.inputs.query }}
+          COUNTRY: ${{ github.event.inputs.country }}
+          SOURCES: ${{ github.event.inputs.sources }}
+        run: |
+          ARGS=("${{ steps.plan.outputs.task }}")
+          [ -n "$QUERY" ] && ARGS+=(--query "$QUERY")
+          [ -n "$COUNTRY" ] && ARGS+=(--country "$COUNTRY")
+          [ -n "$SOURCES" ] && ARGS+=(--source "$SOURCES")
+          npx tsx worker/cli.ts "${ARGS[@]}" || { echo "::warning::First attempt failed — retrying in 60s"; sleep 60; npx tsx worker/cli.ts "${ARGS[@]}"; }
+
+      - name: Upload encrypted backup
+        if: steps.plan.outputs.task == 'backup'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jobportal-backup-${{ github.run_id }}
+          path: backups/*.bak
+          retention-days: 90
+          if-no-files-found: error

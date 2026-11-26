@@ -1,0 +1,312 @@
+[
+  {
+    "type": "adzuna",
+    "label": "Adzuna",
+    "description": "Job search API for 19 countries (UK, US, AU, CA, DE, FR, IN, NL, NZ, PL, SG, ZA, AT, BE, BR, CH, ES, IT, MX). Combos of country × query × page are rotated across runs.",
+    "requiredEnv": [
+      "ADZUNA_APP_ID",
+      "ADZUNA_APP_KEY"
+    ],
+    "supportsQuery": true,
+    "exampleConfig": {
+      "countries": [
+        "gb",
+        "us",
+        "au",
+        "ca",
+        "de",
+        "nl",
+        "sg",
+        "in",
+        "nz",
+        "za"
+      ],
+      "queries": [
+        "",
+        "accountant",
+        "finance",
+        "remote"
+      ],
+      "pages": 2,
+      "maxRequests": 40,
+      "maxDaysOld": 3
+    }
+  },
+  {
+    "type": "jooble",
+    "label": "Jooble",
+    "description": "Worldwide job aggregator API (70+ countries). Keyword/location searches are rotated across runs.",
+    "requiredEnv": [
+      "JOOBLE_API_KEY"
+    ],
+    "supportsQuery": true,
+    "exampleConfig": {
+      "searches": [
+        {
+          "keywords": "accountant",
+          "location": "United Kingdom"
+        },
+        {
+          "keywords": "accountant",
+          "location": "United Arab Emirates"
+        },
+        {
+          "keywords": "remote accountant",
+          "location": ""
+        },
+        {
+          "keywords": "finance",
+          "location": "Australia"
+        }
+      ],
+      "pages": 1,
+      "maxRequests": 20
+    }
+  },
+  {
+    "type": "usajobs",
+    "label": "USAJobs",
+    "description": "Official US federal government vacancies.",
+    "requiredEnv": [
+      "USAJOBS_API_KEY",
+      "USAJOBS_EMAIL"
+    ],
+    "supportsQuery": true,
+    "exampleConfig": {
+      "keywords": [
+        "",
+        "accountant",
+        "auditor",
+        "financial"
+      ],
+      "datePosted": 3,
+      "maxPages": 3
+    }
+  },
+  {
+    "type": "google_jobs",
+    "label": "Google Jobs (SerpApi)",
+    "description": "Google for Jobs results via SerpApi — includes listings from LinkedIn, Indeed, Glassdoor and company sites.",
+    "requiredEnv": [
+      "SERPAPI_KEY"
+    ],
+    "supportsQuery": true,
+    "exampleConfig": {
+      "searches": [
+        {
+          "q": "senior accountant",
+          "location": "United Kingdom"
+        },
+        {
+          "q": "remote accountant",
+          "location": ""
+        }
+      ],
+      "maxRequests": 3,
+      "pagesPerSearch": 1
+    }
+  },
+  {
+    "type": "themuse",
+    "label": "The Muse",
+    "description": "Jobs at well-known companies (US, UK, EU and remote). Public API; THEMUSE_API_KEY optional. Note: the site may block automated requests (HTTP 403) from cloud runners.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "pages": 5,
+      "categories": [
+        "Accounting",
+        "Finance",
+        "Data and Analytics",
+        "Software Engineering"
+      ],
+      "levels": []
+    }
+  },
+  {
+    "type": "remotive",
+    "label": "Remotive",
+    "description": "Remote jobs (public API, no key). Please keep to about 4 requests per day.",
+    "requiredEnv": [],
+    "supportsQuery": true,
+    "exampleConfig": {
+      "categories": [],
+      "limit": 1000
+    }
+  },
+  {
+    "type": "remoteok",
+    "label": "Remote OK",
+    "description": "Latest remote jobs from Remote OK (public API, no key).",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {}
+  },
+  {
+    "type": "weworkremotely",
+    "label": "We Work Remotely",
+    "description": "Remote jobs from We Work Remotely RSS feeds.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "feeds": [
+        "https://weworkremotely.com/remote-jobs.rss",
+        "https://weworkremotely.com/categories/remote-customer-support-jobs.rss"
+      ]
+    }
+  },
+  {
+    "type": "arbeitnow",
+    "label": "Arbeitnow",
+    "description": "European jobs incl. visa-sponsorship and remote roles (public API, no key).",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "pages": 3
+    }
+  },
+  {
+    "type": "himalayas",
+    "label": "Himalayas",
+    "description": "Remote jobs with location restrictions and seniority (public API, no key).",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "maxPages": 10
+    }
+  },
+  {
+    "type": "jobicy",
+    "label": "Jobicy",
+    "description": "Remote jobs with region & industry (public API, no key). Optional geo/industry/tag filters.",
+    "requiredEnv": [],
+    "supportsQuery": true,
+    "exampleConfig": {
+      "count": 100,
+      "geo": "",
+      "industry": "",
+      "tag": ""
+    }
+  },
+  {
+    "type": "rss",
+    "label": "RSS / Atom feed",
+    "description": "Any job RSS/Atom feed. Optional per-feed company, location and remote flags.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "feeds": [
+        {
+          "url": "https://example.com/jobs.rss",
+          "company": "",
+          "location": "",
+          "remote": false
+        }
+      ]
+    }
+  },
+  {
+    "type": "greenhouse",
+    "label": "Greenhouse career boards",
+    "description": "Company career boards hosted on Greenhouse (boards.greenhouse.io/<token>). Add board tokens.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "boards": [
+        "stripe",
+        "airbnb",
+        {
+          "id": "gitlab",
+          "name": "GitLab"
+        }
+      ]
+    }
+  },
+  {
+    "type": "lever",
+    "label": "Lever career sites",
+    "description": "Company career sites hosted on Lever (jobs.lever.co/<company>). Add company slugs.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "companies": [
+        "leverdemo",
+        {
+          "id": "palantir",
+          "name": "Palantir"
+        }
+      ],
+      "region": "global"
+    }
+  },
+  {
+    "type": "ashby",
+    "label": "Ashby career boards",
+    "description": "Company job boards hosted on Ashby (jobs.ashbyhq.com/<name>). Add board names.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "boards": [
+        "ashby",
+        {
+          "id": "notion",
+          "name": "Notion"
+        }
+      ]
+    }
+  },
+  {
+    "type": "smartrecruiters",
+    "label": "SmartRecruiters career sites",
+    "description": "Company career sites on SmartRecruiters (jobs.smartrecruiters.com/<CompanyId>). Fetches details for up to `detailsPerRun` postings.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "companies": [
+        "Visa",
+        "BoschGroup"
+      ],
+      "detailsPerRun": 60
+    }
+  },
+  {
+    "type": "workable",
+    "label": "Workable career pages",
+    "description": "Company career pages on Workable (apply.workable.com/<account>). Add account subdomains.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "accounts": [
+        "workable"
+      ]
+    }
+  },
+  {
+    "type": "recruitee",
+    "label": "Recruitee career sites",
+    "description": "Company career sites on Recruitee (<company>.recruitee.com). Add company subdomains.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "companies": [
+        "recruitee"
+      ]
+    }
+  },
+  {
+    "type": "career_pages",
+    "label": "Company career pages (schema.org)",
+    "description": "Reads schema.org JobPosting data from company career pages you list. Respects robots.txt.",
+    "requiredEnv": [],
+    "supportsQuery": false,
+    "exampleConfig": {
+      "pages": [
+        {
+          "url": "https://careers.example.com/jobs",
+          "company": "Example Ltd"
+        }
+      ],
+      "maxLinksPerPage": 30
+    }
+  }
+]

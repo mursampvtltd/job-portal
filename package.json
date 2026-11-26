@@ -1,0 +1,54 @@
+{
+  "name": "global-job-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal single-user global job search portal (GitHub Pages + Supabase + GitHub Actions)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "predev": "tsx scripts/gen-catalog.ts",
+    "dev": "next dev",
+    "prebuild": "tsx scripts/gen-catalog.ts",
+    "build": "next build",
+    "start": "npx serve out",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "setup": "tsx scripts/setup.ts",
+    "db:migrate": "tsx worker/cli.ts migrate",
+    "worker": "tsx worker/cli.ts",
+    "discover": "tsx worker/cli.ts discover",
+    "verify": "tsx worker/cli.ts verify",
+    "dedupe": "tsx worker/cli.ts dedupe",
+    "maintain": "tsx worker/cli.ts maintain",
+    "backup": "tsx worker/cli.ts backup",
+    "restore": "tsx worker/cli.ts restore"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "dompurify": "3.5.0",
+    "lucide-react": "0.577.0",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "write-excel-file": "2.3.10"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.1.11",
+    "autoprefixer": "10.4.21",
+    "cheerio": "1.2.0",
+    "dotenv": "16.6.1",
+    "fast-xml-parser": "4.5.7",
+    "pg": "8.23.1",
+    "postcss": "8.5.33",
+    "tailwindcss": "3.4.19",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
