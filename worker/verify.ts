@@ -79,17 +79,24 @@ export async function verify(opts: { limit?: number } = {}) {
   const maxAgeDays = envInt("MAX_JOB_AGE_DAYS", 45) + 15;
   const recentFeed = new Date(Date.now() - 20 * 3600e3).toISOString();
   // Oldest-checked first; skip jobs just confirmed by an employer feed.
-  const rows = check(
-    await db()
-      .from("jobs")
-      .select("id,source_id,apply_url,source_url,closing_at,posted_at,first_seen_at,status,verify_fail_count,last_verified_at")
-      .in("status", ["active", "unverified"])
-      .is("duplicate_of", null)
-      .or(`last_verified_at.is.null,last_verified_at.lt.${recentFeed}`)
-      .order("last_checked_at", { ascending: true, nullsFirst: true })
-      .limit(limit),
-    "load jobs to verify",
-  ) as Row[];
+  // Supabase returns at most 1000 rows per request, so load in pages.
+  const rows: Row[] = [];
+  for (let from = 0; from < limit; from += 1000) {
+    const page = check(
+      await db()
+        .from("jobs")
+        .select("id,source_id,apply_url,source_url,closing_at,posted_at,first_seen_at,status,verify_fail_count,last_verified_at")
+        .in("status", ["active", "unverified"])
+        .is("duplicate_of", null)
+        .or(`last_verified_at.is.null,last_verified_at.lt.${recentFeed}`)
+        .order("last_checked_at", { ascending: true, nullsFirst: true })
+        .order("id")
+        .range(from, Math.min(from + 999, limit - 1)),
+      "load jobs to verify",
+    ) as Row[];
+    rows.push(...page);
+    if (page.length < 1000) break;
+  }
   log(`verifying ${rows.length} job(s)`);
 
   // Limit concurrency per host to be polite
